@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Plus, Minus, Download, AlertCircle, X } from "lucide-react"
+import { Download, Package } from "lucide-react"
 import Image from "next/image"
 import { db } from "@/lib/firebase"
 import { collection, query, where, getDocs, updateDoc, doc } from "firebase/firestore"
@@ -17,14 +17,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog"
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -37,6 +34,7 @@ export default function AdminPanel() {
   const [piezasAPedir, setPiezasAPedir] = useState({})
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedImage, setSelectedImage] = useState(null)
+  const [imageErrors, setImageErrors] = useState({})
 
   useEffect(() => {
     cargarPedidoActual()
@@ -91,6 +89,13 @@ export default function AdminPanel() {
     return pedidoActual.reduce((total, item) => {
       return total + calcularSubtotal(item)
     }, 0)
+  }
+
+  const handleImageError = (codigo) => {
+    setImageErrors((prev) => ({
+      ...prev,
+      [codigo]: true,
+    }))
   }
 
   const cerrarPedido = async () => {
@@ -174,26 +179,43 @@ export default function AdminPanel() {
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="ghost" className="p-0">
-                          <Image
-                            src={`https://www.truper.com/media/import/imagenes/${item.codigoAlterno.replace("/", "-")}.jpg`}
-                            alt={item.descripcion}
-                            width={50}
-                            height={50}
-                            className="object-contain cursor-pointer"
-                          />
+                          {imageErrors[item.codigo] ? (
+                            <div className="w-[50px] h-[50px] bg-gray-200 flex items-center justify-center rounded">
+                              <Package className="w-6 h-6 text-gray-400" />
+                            </div>
+                          ) : (
+                            <Image
+                              src={`https://www.truper.com/media/import/imagenes/${item.codigoAlterno.replace("/", "-")}.jpg`}
+                              alt={item.descripcion}
+                              width={50}
+                              height={50}
+                              className="object-contain cursor-pointer"
+                              onError={() => handleImageError(item.codigo)}
+                            />
+                          )}
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent className="max-w-3xl">
                         <AlertDialogHeader>
                           <AlertDialogTitle>{item.descripcion}</AlertDialogTitle>
                         </AlertDialogHeader>
-                        <Image
-                          src={`https://www.truper.com/media/import/imagenes/${item.codigoAlterno.replace("/", "-")}.jpg`}
-                          alt={item.descripcion}
-                          width={500}
-                          height={500}
-                          className="object-contain mx-auto"
-                        />
+                        {imageErrors[item.codigo] ? (
+                          <div className="w-[500px] h-[500px] bg-gray-200 flex items-center justify-center rounded mx-auto">
+                            <div className="text-center">
+                              <Package className="w-16 h-16 text-gray-400 mx-auto mb-2" />
+                              <p className="text-gray-500">Imagen no disponible</p>
+                            </div>
+                          </div>
+                        ) : (
+                          <Image
+                            src={`https://www.truper.com/media/import/imagenes/${item.codigoAlterno.replace("/", "-")}.jpg`}
+                            alt={item.descripcion}
+                            width={500}
+                            height={500}
+                            className="object-contain mx-auto"
+                            onError={() => handleImageError(item.codigo)}
+                          />
+                        )}
                         <AlertDialogFooter>
                           <AlertDialogCancel>Cerrar</AlertDialogCancel>
                         </AlertDialogFooter>
@@ -261,4 +283,3 @@ export default function AdminPanel() {
     </div>
   )
 }
-

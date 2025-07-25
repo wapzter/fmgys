@@ -11,6 +11,15 @@ import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 const agentes = ["Dario", "Victor", "Emilio", "Alan"]
 
@@ -21,6 +30,7 @@ export default function SistemaPedidos() {
   const [agenteSeleccionado, setAgenteSeleccionado] = useState("")
   const [pedidoActualId, setPedidoActualId] = useState(null)
   const [currentPage, setCurrentPage] = useState(1)
+  const [imageErrors, setImageErrors] = useState({})
   const itemsPerPage = 15
 
   const changePage = (page) => {
@@ -117,6 +127,13 @@ export default function SistemaPedidos() {
     }
   }
 
+  const handleImageError = (codigo) => {
+    setImageErrors((prev) => ({
+      ...prev,
+      [codigo]: true,
+    }))
+  }
+
   return (
     <div className="container mx-auto p-4 bg-gray-50 min-h-screen">
       <div className="mb-8 text-center">
@@ -192,6 +209,7 @@ export default function SistemaPedidos() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead>Imagen</TableHead>
                     <TableHead>Código</TableHead>
                     <TableHead>Código Alterno</TableHead>
                     <TableHead>Descripción</TableHead>
@@ -202,6 +220,53 @@ export default function SistemaPedidos() {
                 </TableHeader>
                 <TableBody>
                   <TableRow>
+                    <TableCell>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="ghost" className="p-0">
+                            {imageErrors[articuloActual.codigo] ? (
+                              <div className="w-[80px] h-[80px] bg-gray-200 flex items-center justify-center rounded">
+                                <Package className="w-8 h-8 text-gray-400" />
+                              </div>
+                            ) : (
+                              <Image
+                                src={`https://www.truper.com/media/import/imagenes/${articuloActual.codigoAlterno.replace("/", "-")}.jpg`}
+                                alt={articuloActual.descripcion}
+                                width={80}
+                                height={80}
+                                className="object-contain cursor-pointer"
+                                onError={() => handleImageError(articuloActual.codigo)}
+                              />
+                            )}
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent className="max-w-3xl">
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>{articuloActual.descripcion}</AlertDialogTitle>
+                          </AlertDialogHeader>
+                          {imageErrors[articuloActual.codigo] ? (
+                            <div className="w-[500px] h-[500px] bg-gray-200 flex items-center justify-center rounded mx-auto">
+                              <div className="text-center">
+                                <Package className="w-16 h-16 text-gray-400 mx-auto mb-2" />
+                                <p className="text-gray-500">Imagen no disponible</p>
+                              </div>
+                            </div>
+                          ) : (
+                            <Image
+                              src={`https://www.truper.com/media/import/imagenes/${articuloActual.codigoAlterno.replace("/", "-")}.jpg`}
+                              alt={articuloActual.descripcion}
+                              width={500}
+                              height={500}
+                              className="object-contain mx-auto"
+                              onError={() => handleImageError(articuloActual.codigo)}
+                            />
+                          )}
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cerrar</AlertDialogCancel>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </TableCell>
                     <TableCell>{articuloActual.codigo}</TableCell>
                     <TableCell>{articuloActual.codigoAlterno}</TableCell>
                     <TableCell>{articuloActual.descripcion}</TableCell>
@@ -280,4 +345,3 @@ export default function SistemaPedidos() {
     </div>
   )
 }
-
